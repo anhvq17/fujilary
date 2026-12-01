@@ -1,42 +1,32 @@
-import { Link } from "react-router-dom";
-
 const ClientFooter = () => {
   return (
-    <footer className="relative overflow-hidden bg-[#f5f5f5]">
-      <div className="absolute -bottom-10 left-1/2 -translate-x-1/2 text-[24rem] font-bold text-[#e9e9e9] leading-none pointer-events-none select-none">
-        ©KAYO
+    <footer className="relative overflow-hidden bg-black text-white">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 select-none whitespace-nowrap text-center text-[clamp(5rem,19vw,18rem)] font-bold leading-[0.75] tracking-[-0.08em] text-[#5f518e]/20"
+      >
+        ©FUJILARY
       </div>
 
-      <div className="px-10 pt-20 pb-72 relative z-10">
-        <div className="max-w-[1111px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-20">
-          <div className="text-center md:text-left">
-            <p className="text-8xl font-sans tracking-tighter">
-              Let's Talk
+      <div className="relative z-10 mx-auto max-w-[1280px] px-6 py-14 sm:px-10 sm:py-16 md:px-14 md:py-20">
+        <div className="flex flex-col gap-10 sm:gap-12 md:flex-row md:items-end md:justify-between">
+          <div>
+            <p className="text-3xl font-medium tracking-tight sm:text-4xl md:text-5xl">
+              My personal salary tracker.
             </p>
-            <p className="text-8xl text-[#c9c9c9] tracking-tighter">Get in touch</p>
-            <p className="text-black text-base font-medium tracking-tight pt-4">
-              ©2025 Kayo. Powered by Wkkkuu
+            <p className="mt-3 text-base tracking-[0.18em] text-[#5f518e] sm:text-lg">
+              Track. Review. Grow.
             </p>
           </div>
 
-          <div className="flex flex-col md:flex-row gap-36 justify-center md:justify-end text-center tracking-tighter md:text-left">
-            <div>
-              <h1 className="font-medium text-2xl mt-5 mb-6">CONTACT</h1>
-              <ul className="space-y-2">
-                <li><Link to="#" className="text-[#c9c9c9] text-2xl relative transition-all after:content-[''] after:absolute after:-bottom-1 after:left-0 after:w-0 after:h-[2px] after:bg-[#c9c9c9] after:transition-all after:duration-300 hover:after:w-full">us@kayo.com</Link></li>
-                <li><Link to="#" className="text-[#c9c9c9] text-2xl relative transition-all after:content-[''] after:absolute after:-bottom-1 after:left-0 after:w-0 after:h-[2px] after:bg-[#c9c9c9] after:transition-all after:duration-300 hover:after:w-full">0977 907 877</Link></li>
-                <li><Link to="#" className="text-[#c9c9c9] text-2xl relative transition-all after:content-[''] after:absolute after:-bottom-1 after:left-0 after:w-0 after:h-[2px] after:bg-[#c9c9c9] after:transition-all after:duration-300 hover:after:w-full">09:00 - 18:00</Link></li>
-              </ul>
-            </div>
-            <div>
-              <h1 className="font-medium text-2xl mt-5 mb-6">FOLLOW US</h1>
-              <ul className="space-y-2">
-                <li><Link to="#" className="text-[#c9c9c9] text-2xl relative transition-all after:content-[''] after:absolute after:-bottom-1 after:left-0 after:w-0 after:h-[2px] after:bg-[#c9c9c9] after:transition-all after:duration-300 hover:after:w-full">Instagram</Link></li>
-                <li><Link to="#" className="text-[#c9c9c9] text-2xl relative transition-all after:content-[''] after:absolute after:-bottom-1 after:left-0 after:w-0 after:h-[2px] after:bg-[#c9c9c9] after:transition-all after:duration-300 hover:after:w-full">Linkedin</Link></li>
-                <li><Link to="#" className="text-[#c9c9c9] text-2xl relative transition-all after:content-[''] after:absolute after:-bottom-1 after:left-0 after:w-0 after:h-[2px] after:bg-[#c9c9c9] after:transition-all after:duration-300 hover:after:w-full">Behance</Link></li>
-              </ul>
-            </div>
-          </div>
+          <p className="text-sm font-medium tracking-tight text-white/70 sm:text-right">
+            Built for personal progress.
+          </p>
+        </div>
+
+        <div className="relative mt-14 border-t border-white/20 pt-5 text-sm text-white/60 sm:mt-16 sm:flex sm:items-center sm:justify-between">
+          <p>© 2026 Fujilary. Powered by fujillll.</p>
+          <p className="mt-2 text-[#5f518e] sm:mt-0">Private by design.</p>
         </div>
       </div>
     </footer>

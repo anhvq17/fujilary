@@ -20,6 +20,7 @@ export default {
       },
       fontFamily: {
         impact: ["Anton", "sans-serif"],
+        changa: ["Changa One", "sans-serif"],
       }
     }
   },
