@@ -4,11 +4,11 @@ const NotFound = ({ homePath = "/" }: { homePath?: string }) => {
   return (
     <div className="w-full min-h-screen flex flex-col items-center justify-center p-8 text-center">
       <div className="animate-fade-in">
-        <h1 className="text-9xl font-impact mb-4">404 NOT FOUND</h1>
-        <p className="text-2xl tracking-tighter text-gray-600">
-          The page you're looking for doesn't exist or has been removed. <br />Let's try again or {" "}
-          <Link to={homePath} className="relative after:content-[''] after:absolute after:-bottom-1 after:left-0 after:w-0 after:h-[2px] after:bg-gray-600 after:transition-all after:duration-300 hover:after:w-full inline-flex items-center text-gray-600 text-2xl tracking-tighter">
-            go back to Home.
+        <h1 className="mb-4 font-impact text-7xl text-white sm:text-9xl">404</h1>
+        <p className="text-xl tracking-tight text-white/60">
+          Trang bạn tìm không tồn tại hoặc đã được chuyển đi.{" "}
+          <Link to={homePath} className="text-[#b8acd9] underline underline-offset-4 hover:text-white">
+            Về Dashboard
           </Link>
         </p>
       </div>
