@@ -1,5 +1,5 @@
 import type { AttendanceDay, OvertimeShift, PayrollConfig, SalarySummary } from "../types/payroll";
-import { attendanceStats } from "./attendance";
+import { attendanceStats, standardDaysFor } from "./attendance";
 import { calculateOvertimeList } from "./overtime";
 
 const calculatePit = (income: number, config: PayrollConfig) => {
@@ -15,12 +15,17 @@ const calculatePit = (income: number, config: PayrollConfig) => {
   }, 0);
 };
 
-export const computeMonth = (config: PayrollConfig, attendance: AttendanceDay[], shifts: OvertimeShift[]): SalarySummary => {
+export const computeMonth = (config: PayrollConfig, month: string, attendance: AttendanceDay[], shifts: OvertimeShift[]): SalarySummary => {
   const stats = attendanceStats(attendance);
-  const overtime = calculateOvertimeList(shifts, config, attendance);
-  const baseSalary = config.prorateBaseSalary ? config.baseSalary * Math.min(1, stats.workedDays / config.standardDaysPerMonth) : config.baseSalary;
-  const otPay = overtime.reduce((sum, item) => sum + item.amount, 0);
-  const parking = stats.parkingSessions * config.parkingPerSession;
+  const standardDays = standardDaysFor(month, config);
+  const overtime = calculateOvertimeList(shifts, config, attendance, standardDays);
+  // Chỉ trừ ngày được đánh dấu rõ là nghỉ không lương; ngày unentered không phải ngày vắng.
+  const paidDays = standardDays - stats.unpaidDays;
+  const attendanceRatio = Math.min(1, Math.max(0, paidDays / standardDays));
+  const baseSalary = config.prorateBaseSalary ? config.baseSalary * attendanceRatio : config.baseSalary;
+  const otPay = Math.round(overtime.reduce((sum, item) => sum + item.amount, 0));
+  const parkingSessions = config.parkingSessionsOverrides[month] ?? stats.parkingSessions;
+  const parking = parkingSessions * config.parkingPerSession;
   const otherAllowances = config.otherAllowances.reduce((sum, item) => sum + item.amount, 0);
   const grossIncome = baseSalary + otPay + parking + otherAllowances;
   const taxableIncome = Math.max(0, grossIncome - config.bhxh - config.tax.personalDeduction - config.tax.dependents * config.tax.dependentDeduction);
@@ -28,6 +33,6 @@ export const computeMonth = (config: PayrollConfig, attendance: AttendanceDay[],
   return {
     baseSalary, otPay, parking, otherAllowances, grossIncome, bhxh: config.bhxh, taxableIncome, pit,
     netSalary: grossIncome - config.bhxh - pit, otHours: overtime.reduce((sum, item) => sum + item.hours, 0),
-    remoteDays: stats.remoteDays, parkingSessions: stats.parkingSessions, workedDays: stats.workedDays,
+    remoteDays: stats.remoteDays, parkingSessions, workedDays: stats.workedDays, unpaidDays: stats.unpaidDays,
   };
 };

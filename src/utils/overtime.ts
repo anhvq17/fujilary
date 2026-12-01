@@ -17,18 +17,12 @@ const isNightMinute = (minute: number, config: PayrollConfig) => {
   const end = toMinutes(config.night.nightEnd);
   return start > end ? minute >= start || minute < end : minute >= start && minute < end;
 };
-const nightRate = (baseRate: number, config: PayrollConfig) => {
-  if (config.night.nightMode === "multiplicative") return baseRate * (1 + config.night.nightExtraPercent);
-  if (config.night.nightMode === "flat-rate") return config.night.nightExtraPercent;
-  return baseRate + config.night.nightExtraPercent;
-};
-
-export const calculateOvertime = (shift: OvertimeShift, config: PayrollConfig, attendance: AttendanceDay[]): OvertimeCalculation => {
+export const calculateOvertime = (shift: OvertimeShift, config: PayrollConfig, attendance: AttendanceDay[], standardDays: number): OvertimeCalculation => {
   const start = toMinutes(shift.start);
   let end = toMinutes(shift.end);
   if (end <= start) end += 1440;
   const dayType = dayTypeFor(shift.date, attendance);
-  const hourlyRate = config.baseSalary / (config.standardDaysPerMonth * config.standardHoursPerDay);
+  const hourlyRate = config.baseSalary / (standardDays * config.standardHoursPerDay);
   const segments: OvertimeSegment[] = [];
   let cursor = start;
   while (cursor < end) {
@@ -39,17 +33,17 @@ export const calculateOvertime = (shift: OvertimeShift, config: PayrollConfig, a
     segmentDate.setDate(segmentDate.getDate() + dayOffset);
     const date = segmentDate.getFullYear() + "-" + String(segmentDate.getMonth() + 1).padStart(2, "0") + "-" + String(segmentDate.getDate()).padStart(2, "0");
     const segmentDayType = dayTypeFor(date, attendance);
-    const baseRate = segmentDayType === "holiday" ? config.otRates.holiday : segmentDayType === "dayOff" ? config.otRates.dayOff : config.otRates.weekday;
+    const baseRate = segmentDayType === "holiday" ? config.otRates.holidayRate : segmentDayType === "dayOff" ? config.otRates.dayOff : config.otRates.weekday;
     const isNight = isNightMinute(minute, config);
-    const rate = isNight ? nightRate(baseRate, config) : baseRate;
+    const rate = isNight ? (segmentDayType === "holiday" ? config.otRates.holidayRate : segmentDayType === "dayOff" ? config.otRates.dayOffNightRate : config.night.nightRate) : baseRate;
     const hours = (next - cursor) / 60;
     segments.push({ date, hours, isNight, rate, amount: hours * hourlyRate * rate });
     cursor = next;
   }
   return { shift, dayType, segments, hours: segments.reduce((sum, item) => sum + item.hours, 0), amount: segments.reduce((sum, item) => sum + item.amount, 0) };
 };
-export const calculateOvertimeList = (shifts: OvertimeShift[], config: PayrollConfig, attendance: AttendanceDay[]) =>
-  shifts.map((shift) => calculateOvertime(shift, config, attendance));
+export const calculateOvertimeList = (shifts: OvertimeShift[], config: PayrollConfig, attendance: AttendanceDay[], standardDays: number) =>
+  shifts.map((shift) => calculateOvertime(shift, config, attendance, standardDays));
 export const hasOverlappingShift = (candidate: OvertimeShift, shifts: OvertimeShift[]) => {
   const start = toMinutes(candidate.start);
   let end = toMinutes(candidate.end);

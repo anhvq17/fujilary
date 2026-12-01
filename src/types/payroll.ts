@@ -1,19 +1,22 @@
-export type DayType = "office" | "remote" | "leave" | "holiday" | "off";
-export type NightMode = "additive" | "multiplicative" | "flat-rate";
-
+export type DayType = "unentered" | "office" | "remote" | "leave" | "unpaid" | "holiday" | "off";
 export interface WorkSchedule {
   morningStart: string;
   morningEnd: string;
   afternoonStart: string;
   afternoonEnd: string;
 }
-export interface OvertimeRates { weekday: number; dayOff: number; holiday: number; }
+export interface OvertimeRates {
+  weekday: number;
+  nightRate: number;
+  dayOff: number;
+  dayOffNightRate: number;
+  holidayRate: number;
+}
 export interface NightConfig {
   enabled: boolean;
   nightStart: string;
   nightEnd: string;
-  nightExtraPercent: number;
-  nightMode: NightMode;
+  nightRate: number;
 }
 export interface OtherAllowance { name: string; amount: number; }
 export interface TaxBracket { upTo: number | null; rate: number; }
@@ -27,9 +30,11 @@ export interface PayrollConfig {
   baseSalary: number;
   bhxh: number;
   workSchedule: WorkSchedule;
-  standardDaysPerMonth: number;
+  standardDaysPerMonth: number | null;
+  standardDaysOverrides: Record<string, number>;
   standardHoursPerDay: number;
   parkingPerSession: number;
+  parkingSessionsOverrides: Record<string, number>;
   otRates: OvertimeRates;
   night: NightConfig;
   otherAllowances: OtherAllowance[];
@@ -40,6 +45,7 @@ export interface AttendanceDay {
   date: string;
   dayType: DayType;
   note: string;
+  workFraction?: 0.5 | 1;
   parkingSessions?: number;
 }
 export interface OvertimeShift { id: string; date: string; start: string; end: string; }
@@ -55,6 +61,7 @@ export interface SalarySummary {
   baseSalary: number; otPay: number; parking: number; otherAllowances: number;
   grossIncome: number; bhxh: number; taxableIncome: number; pit: number; netSalary: number;
   otHours: number; remoteDays: number; parkingSessions: number; workedDays: number;
+  unpaidDays: number;
 }
 export interface MonthRecord {
   month: string;

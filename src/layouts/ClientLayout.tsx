@@ -1,15 +1,15 @@
-import ClientHeader from "./Client/Header"
+// import ClientHeader from "./Client/Header"
 import ScrollToTop from "../components/ScrollToTop"
 import { Outlet } from "react-router-dom"
-import ClientFooter from "./Client/Footer"
+// import ClientFooter from "./Client/Footer"
 
 const ClientLayout = () => {
   return (
     <main className="min-h-screen bg-black">
-      <ClientHeader />
+      {/* <ClientHeader /> */}
       <ScrollToTop />
       <Outlet />
-      <ClientFooter />
+      {/* <ClientFooter /> */}
     </main>
   )
 }

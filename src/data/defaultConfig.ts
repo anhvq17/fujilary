@@ -5,15 +5,16 @@ export const defaultConfig: PayrollConfig = {
   baseSalary: 11_600_000,
   bhxh: 598_500,
   workSchedule: { morningStart: "08:30", morningEnd: "12:00", afternoonStart: "13:30", afternoonEnd: "17:30" },
-  standardDaysPerMonth: 26,
+  standardDaysPerMonth: null,
+  standardDaysOverrides: {},
   standardHoursPerDay: 8,
   parkingPerSession: 5_000,
-  otRates: { weekday: 1.5, dayOff: 2, holiday: 3 },
-  night: { enabled: true, nightStart: "22:00", nightEnd: "06:00", nightExtraPercent: 0.3, nightMode: "additive" },
+  otRates: { weekday: 1.5, nightRate: 2, dayOff: 2, dayOffNightRate: 2, holidayRate: 3 },
+  night: { enabled: true, nightStart: "22:00", nightEnd: "06:00", nightRate: 2 },
   otherAllowances: [],
   tax: {
-    personalDeduction: 11_000_000,
-    dependentDeduction: 4_400_000,
+    personalDeduction: 15_500_000,
+    dependentDeduction: 6_200_000,
     dependents: 0,
     brackets: [
       { upTo: 5_000_000, rate: 0.05 }, { upTo: 10_000_000, rate: 0.1 },
@@ -22,4 +23,5 @@ export const defaultConfig: PayrollConfig = {
     ],
   },
   prorateBaseSalary: true,
+  parkingSessionsOverrides: {},
 };

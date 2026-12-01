@@ -1,16 +1,70 @@
 import { defaultConfig } from "../data/defaultConfig";
-import type { AttendanceDay, OvertimeShift } from "../types/payroll";
+import type { AttendanceDay, OvertimeShift, PayrollConfig } from "../types/payroll";
+import { countStandardDays } from "./attendance";
 import { calculateOvertime } from "./overtime";
+import { computeMonth } from "./salary";
 
 const day = (date: string, dayType: AttendanceDay["dayType"]): AttendanceDay => ({ date, dayType, note: "" });
-const shift = (date: string, start: string, end: string): OvertimeShift => ({ id: date + start, date, start, end });
-
-// Quick manual checks: weekday, Saturday, after 22:00, midnight crossing, and a second shift on one day.
-export const selfCheckOvertime = () => {
-  const weekday = calculateOvertime(shift("2026-11-02", "18:00", "20:00"), defaultConfig, [day("2026-11-02", "office")]);
-  const weekend = calculateOvertime(shift("2026-11-07", "09:00", "12:00"), defaultConfig, [day("2026-11-07", "off")]);
-  const night = calculateOvertime(shift("2026-11-02", "22:00", "23:00"), defaultConfig, [day("2026-11-02", "office")]);
-  const midnight = calculateOvertime(shift("2026-11-02", "22:00", "02:00"), defaultConfig, [day("2026-11-02", "office")]);
-  const secondShift = calculateOvertime(shift("2026-11-02", "14:00", "15:00"), defaultConfig, [day("2026-11-02", "office")]);
-  return [weekday.hours === 2, weekend.dayType === "dayOff", night.segments.every((item) => item.isNight), midnight.hours === 4, secondShift.hours === 1].every(Boolean);
+const shift = (date: string, start: string, end: string, id = date + start): OvertimeShift => ({ id, date, start, end });
+const fixtureConfig = (standardDays: number): PayrollConfig => ({
+  ...defaultConfig,
+  standardDaysPerMonth: standardDays,
+  standardDaysOverrides: {},
+  parkingSessionsOverrides: {},
+  otherAllowances: [],
+  tax: { ...defaultConfig.tax, personalDeduction: 15_500_000, dependentDeduction: 6_200_000, dependents: 0 },
+});
+const assertMoney = (label: string, actual: number, expected: number) => {
+  const ok = Math.round(actual) === expected;
+  console.log((ok ? "OK " : "FAIL ") + label + ": actual=" + Math.round(actual) + ", expected=" + expected);
+  if (!ok) throw new Error(label + " failed");
 };
+const assertValue = (label: string, actual: number | string, expected: number | string) => {
+  const ok = actual === expected;
+  console.log((ok ? "OK " : "FAIL ") + label + ": actual=" + actual + ", expected=" + expected);
+  if (!ok) throw new Error(label + " failed");
+};
+
+export const runSelfCheck = () => {
+  const config = fixtureConfig(21);
+  const monday = [day("2026-08-03", "office")];
+  const weekday = calculateOvertime(shift("2026-08-03", "17:30", "18:30"), config, monday, 21);
+  const night = calculateOvertime(shift("2026-08-03", "22:00", "00:00"), config, monday, 21);
+  const saturday = calculateOvertime(shift("2026-08-08", "09:00", "12:00"), config, [day("2026-08-08", "off")], 21);
+  const split = calculateOvertime(shift("2026-08-03", "20:00", "23:00"), config, monday, 21);
+  assertValue("ca 17:30–18:30 weekday hours", weekday.hours, 1);
+  assertValue("ca 17:30–18:30 weekday rate", weekday.segments[0].rate, 1.5);
+  assertValue("ca 22:00–00:00 night hours", night.hours, 2);
+  assertValue("ca 22:00–00:00 night rate", night.segments[0].rate, 2);
+  assertValue("ca thứ Bảy dayOff hours", saturday.hours, 3);
+  assertValue("ca thứ Bảy dayOff rate", saturday.segments[0].rate, 2);
+  assertValue("ca 20:00–23:00 weekday hours", split.segments.filter((item) => !item.isNight).reduce((sum, item) => sum + item.hours, 0), 2);
+  assertValue("ca 20:00–23:00 night hours", split.segments.filter((item) => item.isNight).reduce((sum, item) => sum + item.hours, 0), 1);
+  assertValue("T8/2026 standardDays", countStandardDays("2026-08"), 21);
+  assertValue("T9/2026 standardDays", countStandardDays("2026-09"), 22);
+  assertValue("T10/2026 standardDays", countStandardDays("2026-10"), 22);
+  assertValue("T11/2026 standardDays", countStandardDays("2026-11"), 21);
+
+  const cases = [
+    { month: "2026-08", standardDays: 21, official: 18, leave: 3, shifts: [shift("2026-08-03", "17:30", "18:30"), shift("2026-08-04", "22:00", "04:00"), shift("2026-08-08", "09:00", "12:00")], parking: 18, ot: 1_346_429, gross: 13_036_429, net: 12_437_929 },
+    { month: "2026-09", standardDays: 22, official: 21.5, leave: 0.5, shifts: [shift("2026-09-01", "22:00", "00:00"), shift("2026-09-05", "09:00", "19:00")], parking: 16, ot: 1_581_818, gross: 13_261_818, net: 12_663_318 },
+    { month: "2026-10", standardDays: 22, official: 21.5, leave: 0.5, shifts: [shift("2026-10-01", "17:30", "18:30"), shift("2026-10-03", "09:00", "11:00")], parking: 14, ot: 362_500, gross: 12_032_500, net: 11_434_000 },
+  ];
+  for (const item of cases) {
+    const attendance: AttendanceDay[] = [];
+    for (let index = 1; index <= item.standardDays; index += 1) {
+      const date = item.month + "-" + String(index).padStart(2, "0");
+      attendance.push(day(date, index <= item.official ? "office" : index === item.official + 1 ? "leave" : "unentered"));
+    }
+    const summary = computeMonth({ ...fixtureConfig(item.standardDays), parkingSessionsOverrides: { [item.month]: item.parking } }, item.month, attendance, item.shifts);
+    assertMoney(item.month + " lương theo công", summary.baseSalary, 11_600_000);
+    assertMoney(item.month + " OT", summary.otPay, item.ot);
+    assertMoney(item.month + " gửi xe", summary.parking, item.parking * 5_000);
+    assertMoney(item.month + " tổng thu nhập", summary.grossIncome, item.gross);
+    assertMoney(item.month + " thuế", summary.pit, 0);
+    assertMoney(item.month + " thực lĩnh", summary.netSalary, item.net);
+  }
+  console.log("OK payroll selfcheck complete");
+};
+
+runSelfCheck();

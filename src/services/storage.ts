@@ -1,10 +1,60 @@
 import { useEffect, useRef, useState } from "react";
+import { defaultConfig } from "../data/defaultConfig";
+import type { PayrollConfig } from "../types/payroll";
 
-const prefix = "fujilary:v1:";
+const prefix = "fujilary:v2:";
+const legacyPrefix = "fujilary:v1:";
+
+const migrateConfig = (raw: unknown): PayrollConfig => {
+  const source = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  const oldRates = (source.otRates && typeof source.otRates === "object" ? source.otRates : {}) as Record<string, unknown>;
+  const oldNight = (source.night && typeof source.night === "object" ? source.night : {}) as Record<string, unknown>;
+  const oldTax = (source.tax && typeof source.tax === "object" ? source.tax : {}) as Record<string, unknown>;
+  const oldStandardDays = typeof source.standardDaysPerMonth === "number" ? source.standardDaysPerMonth : null;
+  const oldPersonalDeduction = typeof oldTax.personalDeduction === "number" ? oldTax.personalDeduction : defaultConfig.tax.personalDeduction;
+  const oldDependentDeduction = typeof oldTax.dependentDeduction === "number" ? oldTax.dependentDeduction : defaultConfig.tax.dependentDeduction;
+  return {
+    ...defaultConfig,
+    ...source,
+    standardDaysPerMonth: oldStandardDays === 26 ? null : oldStandardDays,
+    standardDaysOverrides: (source.standardDaysOverrides as Record<string, number> | undefined) ?? {},
+    parkingSessionsOverrides: (source.parkingSessionsOverrides as Record<string, number> | undefined) ?? {},
+    otRates: {
+      ...defaultConfig.otRates,
+      ...oldRates,
+      holidayRate: typeof oldRates.holidayRate === "number" ? oldRates.holidayRate : typeof oldRates.holiday === "number" ? oldRates.holiday : defaultConfig.otRates.holidayRate,
+      dayOffNightRate: defaultConfig.otRates.dayOffNightRate,
+    },
+    night: {
+      ...defaultConfig.night,
+      ...oldNight,
+      nightRate: typeof oldNight.nightRate === "number" ? oldNight.nightRate : defaultConfig.night.nightRate,
+    },
+    tax: {
+      ...defaultConfig.tax,
+      ...oldTax,
+      personalDeduction: oldPersonalDeduction === 11_000_000 ? defaultConfig.tax.personalDeduction : oldPersonalDeduction,
+      dependentDeduction: oldDependentDeduction === 4_400_000 ? defaultConfig.tax.dependentDeduction : oldDependentDeduction,
+    },
+  };
+};
+
 export const getStored = <T,>(key: string, fallback: T): T => {
   try {
     const value = localStorage.getItem(prefix + key);
-    return value ? JSON.parse(value) as T : fallback;
+    if (value) {
+      const parsed = JSON.parse(value) as unknown;
+      return (key === "config" ? migrateConfig(parsed) : parsed) as T;
+    }
+    if (key === "config") {
+      const legacy = localStorage.getItem(legacyPrefix + key);
+      if (legacy) {
+        const migrated = migrateConfig(JSON.parse(legacy));
+        localStorage.setItem(prefix + key, JSON.stringify(migrated));
+        return migrated as T;
+      }
+    }
+    return fallback;
   } catch { return fallback; }
 };
 export const setStored = <T,>(key: string, value: T) => {
