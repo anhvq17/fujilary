@@ -3,11 +3,14 @@ import type { AttendanceDay, OvertimeShift, PayrollConfig } from "../types/payro
 import { countStandardDays } from "./attendance";
 import { calculateOvertime } from "./overtime";
 import { computeMonth } from "./salary";
+import { storageKey } from "../services/storage";
 
 const day = (date: string, dayType: AttendanceDay["dayType"]): AttendanceDay => ({ date, dayType, note: "" });
 const shift = (date: string, start: string, end: string, id = date + start): OvertimeShift => ({ id, date, start, end });
 const fixtureConfig = (standardDays: number): PayrollConfig => ({
   ...defaultConfig,
+  baseSalary: 11_600_000,
+  bhxh: 598_500,
   standardDaysPerMonth: standardDays,
   standardDaysOverrides: {},
   parkingSessionsOverrides: {},
@@ -44,6 +47,7 @@ export const runSelfCheck = () => {
   assertValue("T9/2026 standardDays", countStandardDays("2026-09"), 22);
   assertValue("T10/2026 standardDays", countStandardDays("2026-10"), 22);
   assertValue("T11/2026 standardDays", countStandardDays("2026-11"), 21);
+  assertValue("storage key đổi tháng không lẫn dữ liệu", String(storageKey("attendance-2026-08") === storageKey("attendance-2026-09")), "false");
 
   const cases = [
     { month: "2026-08", standardDays: 21, official: 18, leave: 3, shifts: [shift("2026-08-03", "17:30", "18:30"), shift("2026-08-04", "22:00", "04:00"), shift("2026-08-08", "09:00", "12:00")], parking: 18, ot: 1_346_429, gross: 13_036_429, net: 12_437_929 },

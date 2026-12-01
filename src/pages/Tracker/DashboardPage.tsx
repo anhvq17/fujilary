@@ -1,2 +1,3 @@
-import TrackerShell from "../../components/Tracker/TrackerShell";
-export default function DashboardPage() { return <TrackerShell section="dashboard" />; }
+import Dashboard from "../../components/Tracker/Dashboard/Dashboard";
+import { TrackerPage } from "../../components/Tracker/TrackerPage";
+export default function DashboardPage() { return <TrackerPage section="dashboard"><Dashboard /></TrackerPage>; }

@@ -2,8 +2,9 @@ import type { PayrollConfig } from "../types/payroll";
 
 // TODO: đối chiếu quy định thuế TNCN hiện hành
 export const defaultConfig: PayrollConfig = {
-  baseSalary: 11_600_000,
-  bhxh: 598_500,
+  // Người dùng nhập mức lương và BHXH của mình trong Cài đặt; không công khai dữ liệu cá nhân mặc định.
+  baseSalary: 0,
+  bhxh: 0,
   workSchedule: { morningStart: "08:30", morningEnd: "12:00", afternoonStart: "13:30", afternoonEnd: "17:30" },
   standardDaysPerMonth: null,
   standardDaysOverrides: {},

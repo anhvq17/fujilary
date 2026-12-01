@@ -4,6 +4,7 @@ import type { PayrollConfig } from "../types/payroll";
 
 const prefix = "fujilary:v2:";
 const legacyPrefix = "fujilary:v1:";
+export const storageKey = (key: string) => prefix + key;
 
 const migrateConfig = (raw: unknown): PayrollConfig => {
   const source = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
@@ -41,7 +42,7 @@ const migrateConfig = (raw: unknown): PayrollConfig => {
 
 export const getStored = <T,>(key: string, fallback: T): T => {
   try {
-    const value = localStorage.getItem(prefix + key);
+    const value = localStorage.getItem(storageKey(key));
     if (value) {
       const parsed = JSON.parse(value) as unknown;
       return (key === "config" ? migrateConfig(parsed) : parsed) as T;
@@ -50,7 +51,7 @@ export const getStored = <T,>(key: string, fallback: T): T => {
       const legacy = localStorage.getItem(legacyPrefix + key);
       if (legacy) {
         const migrated = migrateConfig(JSON.parse(legacy));
-        localStorage.setItem(prefix + key, JSON.stringify(migrated));
+        localStorage.setItem(storageKey(key), JSON.stringify(migrated));
         return migrated as T;
       }
     }
@@ -58,15 +59,21 @@ export const getStored = <T,>(key: string, fallback: T): T => {
   } catch { return fallback; }
 };
 export const setStored = <T,>(key: string, value: T) => {
-  try { localStorage.setItem(prefix + key, JSON.stringify(value)); } catch { /* unavailable storage */ }
+  try { localStorage.setItem(storageKey(key), JSON.stringify(value)); } catch { /* unavailable storage */ }
 };
 export const useLocalStorage = <T,>(key: string, fallback: T) => {
   const [value, setValue] = useState<T>(() => getStored(key, fallback));
   const activeKey = useRef(key);
+  const skipPersist = useRef(false);
   useEffect(() => {
     if (activeKey.current !== key) {
       activeKey.current = key;
+      skipPersist.current = true;
       setValue(getStored(key, fallback));
+      return;
+    }
+    if (skipPersist.current) {
+      skipPersist.current = false;
       return;
     }
     setStored(key, value);

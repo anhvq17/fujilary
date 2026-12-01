@@ -1,0 +1,18 @@
+import { useLocation } from "react-router-dom";
+import { MobileNav, Sidebar, type TrackerSection } from "./layout/Sidebar";
+import { Topbar } from "./layout/Topbar";
+import { TrackerProvider } from "./TrackerProvider";
+import { useTracker } from "./useTracker";
+import type { ReactNode } from "react";
+
+export function TrackerPage({ section, children }: { section: TrackerSection; children: ReactNode }) {
+  return <TrackerProvider><TrackerLayout section={section}>{children}</TrackerLayout></TrackerProvider>;
+}
+
+function TrackerLayout({ section, children }: { section: TrackerSection; children: ReactNode }) {
+  const { month, setMonth } = useTracker();
+  const location = useLocation();
+  const activeSection: TrackerSection = location.pathname === "/settings" ? "settings" : section;
+  return <div className="min-h-screen bg-[#090909] text-white"><Sidebar section={activeSection} /><div className="md:ml-60"><Topbar month={month} setMonth={setMonth} /><main className="mx-auto max-w-[1200px] px-5 py-8 pb-24 sm:px-8 md:px-10">{children}</main></div><MobileNav section={activeSection} /></div>;
+}
+
