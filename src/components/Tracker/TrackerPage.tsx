@@ -15,4 +15,3 @@ function TrackerLayout({ section, children }: { section: TrackerSection; childre
   const activeSection: TrackerSection = location.pathname === "/settings" ? "settings" : section;
   return <div className="min-h-screen bg-[#090909] text-white"><Sidebar section={activeSection} /><div className="md:ml-60"><Topbar month={month} setMonth={setMonth} /><main className="mx-auto max-w-[1200px] px-5 py-8 pb-24 sm:px-8 md:px-10">{children}</main></div><MobileNav section={activeSection} /></div>;
 }
-

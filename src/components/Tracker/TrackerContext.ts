@@ -17,4 +17,3 @@ export interface TrackerContextValue {
 }
 
 export const trackerContext = createContext<TrackerContextValue | null>(null);
-

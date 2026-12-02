@@ -75,4 +75,3 @@ export default function Dashboard() {
   const selectTab = (next: "all" | "this") => setSearchParams(next === "all" ? {} : { tab: next });
   return <div className="space-y-6"><div className="flex gap-2 border-b border-white/10"><button type="button" onClick={() => selectTab("all")} className={`border-b-2 px-3 py-3 text-sm ${tab === "all" ? "border-[#5f518e] text-white" : "border-transparent text-white/50 hover:text-white"}`}>Tất cả các tháng</button><button type="button" onClick={() => selectTab("this")} className={`border-b-2 px-3 py-3 text-sm ${tab === "this" ? "border-[#5f518e] text-white" : "border-transparent text-white/50 hover:text-white"}`}>Tháng này</button></div>{tab === "all" ? <AllMonths /> : <ThisMonth />}</div>;
 }
-

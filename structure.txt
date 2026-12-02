@@ -1,72 +1,78 @@
-fujilary/
-├── eslint.config.js
-├── index.html
-├── package.json
-├── package-lock.json
-├── postcss.config.js
-├── README.md
-├── tailwind.config.js
-├── tsconfig.app.json
-├── tsconfig.json
-├── tsconfig.node.json
-├── vite.config.ts
-├── public/
-│   └── _redirects
-└── src/
-    ├── App.tsx
-    ├── index.css
-    ├── main.tsx
-    ├── vite-env.d.ts
-    ├── components/
-    │   ├── ScrollToTop.tsx
-    │   └── Tracker/
-    │       ├── Attendance/
-    │       │   └── Attendance.tsx
-    │       ├── Dashboard/
-    │       │   └── Dashboard.tsx
-    │       ├── History/
-    │       │   └── History.tsx
-    │       ├── layout/
-    │       │   ├── Sidebar.tsx
-    │       │   └── Topbar.tsx
-    │       ├── Overtime/
-    │       │   └── Overtime.tsx
-    │       ├── Salary/
-    │       │   └── Salary.tsx
-    │       ├── Settings/
-    │       │   └── Settings.tsx
-    │       ├── styles.ts
-    │       ├── TrackerContext.ts
-    │       ├── TrackerPage.tsx
-    │       ├── TrackerProvider.tsx
-    │       ├── ui.tsx
-    │       └── useTracker.ts
-    ├── data/
-    │   └── defaultConfig.ts
-    ├── layouts/
-    │   ├── ClientLayout.tsx
-    │   └── Client/
-    │       ├── Footer.tsx
-    │       └── Header.tsx
-    ├── pages/
-    │   ├── NotFound.tsx
-    │   └── Tracker/
-    │       ├── AttendancePage.tsx
-    │       ├── DashboardPage.tsx
-    │       ├── HistoryPage.tsx
-    │       ├── OvertimePage.tsx
-    │       ├── SalaryPage.tsx
-    │       └── SettingsPage.tsx
-    ├── routes/
-    │   └── ClientRoutes.tsx
-    ├── services/
-    │   └── storage.ts
-    ├── types/
-    │   └── payroll.ts
-    └── utils/
-        ├── __selfcheck.ts
-        ├── attendance.ts
-        ├── date.ts
-        ├── overtime.ts
-        ├── salary.ts
-        └── summary.ts
+Folder PATH listing for volume OS
+Volume serial number is B0A1-812C
+C:\USERS\MY PC\DESKTOP\FUJILARY\SRC
+|   App.tsx
+|   index.css
+|   main.tsx
+|   vite-env.d.ts
+|   
++---components
+|   |   ScrollToTop.tsx
+|   |   
+|   \---Tracker
+|       |   styles.ts
+|       |   TrackerContext.ts
+|       |   TrackerPage.tsx
+|       |   TrackerProvider.tsx
+|       |   ui.tsx
+|       |   useTracker.ts
+|       |   
+|       +---Attendance
+|       |       Attendance.tsx
+|       |       
+|       +---Dashboard
+|       |       Dashboard.tsx
+|       |       
+|       +---History
+|       |       History.tsx
+|       |       
+|       +---layout
+|       |       Sidebar.tsx
+|       |       Topbar.tsx
+|       |       
+|       +---Overtime
+|       |       Overtime.tsx
+|       |       
+|       +---Salary
+|       |       Salary.tsx
+|       |       
+|       \---Settings
+|               Settings.tsx
+|               
++---data
+|       defaultConfig.ts
+|       
++---layouts
+|   |   ClientLayout.tsx
+|   |   
+|   \---Client
+|           Footer.tsx
+|           Header.tsx
+|           
++---pages
+|   |   NotFound.tsx
+|   |   
+|   \---Tracker
+|           AttendancePage.tsx
+|           DashboardPage.tsx
+|           HistoryPage.tsx
+|           OvertimePage.tsx
+|           SalaryPage.tsx
+|           SettingsPage.tsx
+|           
++---routes
+|       ClientRoutes.tsx
+|       
++---services
+|       storage.ts
+|       
++---types
+|       payroll.ts
+|       
+\---utils
+        attendance.ts
+        date.ts
+        overtime.ts
+        salary.ts
+        summary.ts
+        __selfcheck.ts

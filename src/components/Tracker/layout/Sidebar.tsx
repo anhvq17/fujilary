@@ -48,4 +48,3 @@ export function MobileNav({ section }: { section: TrackerSection }) {
     </nav>
   );
 }
-

@@ -16,4 +16,3 @@ export function Topbar({ month, setMonth }: { month: string; setMonth: (month: s
     </header>
   );
 }
-

@@ -22,4 +22,3 @@ export function TrackerProvider({ children }: { children: ReactNode }) {
 
   return <trackerContext.Provider value={value}>{children}</trackerContext.Provider>;
 }
-

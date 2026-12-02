@@ -6,4 +6,3 @@ export const useTracker = () => {
   if (!context) throw new Error("useTracker must be used inside TrackerProvider");
   return context;
 };
-
