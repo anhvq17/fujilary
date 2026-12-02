@@ -26,11 +26,15 @@ const migrateConfig = (raw: unknown): PayrollConfig => {
   const oldNight = (source.night && typeof source.night === "object" ? source.night : {}) as Record<string, unknown>;
   const oldTax = (source.tax && typeof source.tax === "object" ? source.tax : {}) as Record<string, unknown>;
   const oldStandardDays = typeof source.standardDaysPerMonth === "number" ? source.standardDaysPerMonth : null;
+  const oldBaseSalary = typeof source.baseSalary === "number" ? source.baseSalary : defaultConfig.baseSalary;
+  const oldBhxh = typeof source.bhxh === "number" ? source.bhxh : defaultConfig.bhxh;
   const oldPersonalDeduction = typeof oldTax.personalDeduction === "number" ? oldTax.personalDeduction : defaultConfig.tax.personalDeduction;
   const oldDependentDeduction = typeof oldTax.dependentDeduction === "number" ? oldTax.dependentDeduction : defaultConfig.tax.dependentDeduction;
   return {
     ...defaultConfig,
     ...source,
+    baseSalary: oldBaseSalary === 0 ? defaultConfig.baseSalary : oldBaseSalary,
+    bhxh: oldBhxh === 0 ? defaultConfig.bhxh : oldBhxh,
     standardDaysPerMonth: oldStandardDays === 26 ? null : oldStandardDays,
     standardDaysOverrides: (source.standardDaysOverrides as Record<string, number> | undefined) ?? {},
     parkingSessionsOverrides: (source.parkingSessionsOverrides as Record<string, number> | undefined) ?? {},
