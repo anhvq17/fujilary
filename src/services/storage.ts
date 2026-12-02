@@ -6,6 +6,20 @@ const prefix = "fujilary:v2:";
 const legacyPrefix = "fujilary:v1:";
 export const storageKey = (key: string) => prefix + key;
 
+export const listStoredMonths = () => {
+  try {
+    const months = new Set<string>();
+    for (let index = 0; index < localStorage.length; index += 1) {
+      const key = localStorage.key(index) ?? "";
+      const match = key.match(new RegExp(`^${prefix}(?:attendance|overtime)-(\\d{4}-\\d{2})$`));
+      if (match) months.add(match[1]);
+    }
+    return [...months].sort();
+  } catch {
+    return [];
+  }
+};
+
 const migrateConfig = (raw: unknown): PayrollConfig => {
   const source = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
   const oldRates = (source.otRates && typeof source.otRates === "object" ? source.otRates : {}) as Record<string, unknown>;
