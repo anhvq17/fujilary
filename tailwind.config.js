@@ -21,7 +21,14 @@ export default {
       fontFamily: {
         impact: ["Anton", "sans-serif"],
         changa: ["Changa One", "sans-serif"],
-      }
+      },
+      colors: {
+        app: {
+          bg: "var(--app-bg)", card: "var(--app-card)", border: "var(--app-border)",
+          text: "var(--app-text)", muted: "var(--app-muted)", accent: "var(--app-accent)",
+          success: "var(--app-success)", warning: "var(--app-warning)", danger: "var(--app-danger)",
+        },
+      },
     }
   },
   plugins: [],

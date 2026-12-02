@@ -65,6 +65,31 @@ export interface SalarySummary {
 }
 export interface MonthRecord {
   month: string;
+  source?: "manual" | "tracked";
+  officialDays?: number;
+  leaveDays?: number;
+  otHours?: number;
+  remoteDays?: number;
+  parkingSessions?: number;
+  baseByDays?: number;
+  otPay?: number;
+  bonus?: number;
+  kpi?: number;
+  otherPay?: number;
+  onsiteAllowance?: number;
+  responsibilityAllowance?: number;
+  trainingSupport?: number;
+  parking?: number;
+  otherAllowances?: number;
+  bhxh?: number;
+  pit?: number;
+  debt?: number;
+  advance?: number;
+  backPay?: number;
+  gross?: number;
+  net?: number;
+  attendance?: AttendanceDay[];
+  shifts?: OvertimeShift[];
   actualSalary?: number;
   note: string;
   status: "pending" | "verified";
@@ -72,3 +97,21 @@ export interface MonthRecord {
   updatedAt: string;
 }
 export interface MonthNote { id: string; month: string; text: string; createdAt: string; }
+
+export interface PayslipFields {
+  baseByDays: number;
+  otPay: number;
+  bonus: number;
+  kpi: number;
+  otherPay: number;
+  onsiteAllowance: number;
+  responsibilityAllowance: number;
+  trainingSupport: number;
+  parking: number;
+  otherAllowances: number;
+  bhxh: number;
+  pit: number;
+  debt: number;
+  advance: number;
+  backPay: number;
+}

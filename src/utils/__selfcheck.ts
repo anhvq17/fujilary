@@ -4,6 +4,8 @@ import { countStandardDays } from "./attendance";
 import { calculateOvertime } from "./overtime";
 import { computeMonth } from "./salary";
 import { listStoredMonths, storageKey } from "../services/storage";
+import { migrateRecord } from "../services/storage";
+import { computePayslipTotals } from "./payslip";
 
 const day = (date: string, dayType: AttendanceDay["dayType"]): AttendanceDay => ({ date, dayType, note: "" });
 const shift = (date: string, start: string, end: string, id = date + start): OvertimeShift => ({ id, date, start, end });
@@ -66,6 +68,19 @@ export const runSelfCheck = () => {
   assertValue("tháng trống không xuất hiện", String(storedMonths.includes("2026-07")), "false");
   assertValue("tháng chỉ có OT xuất hiện", String(storedMonths.includes("2026-08")), "true");
   assertValue("tháng có chấm công xuất hiện", String(storedMonths.includes("2026-09")), "true");
+
+  const migrated = migrateRecord({ month: "2026-08", actualSalary: 12_437_929, note: "Phiếu lương" });
+  assertValue("migration bản ghi cũ giữ thực lĩnh", migrated?.net ?? 0, 12_437_929);
+  const payslipCases = [
+    { label: "T8/2026 phiếu lương", otPay: 1_346_429, parking: 90_000, net: 12_437_929 },
+    { label: "T9/2026 phiếu lương", otPay: 1_581_818, parking: 80_000, net: 12_663_318 },
+    { label: "T10/2026 phiếu lương", otPay: 362_500, parking: 70_000, net: 11_434_000 },
+  ];
+  for (const item of payslipCases) {
+    const totals = computePayslipTotals({ baseByDays: 11_600_000, otPay: item.otPay, bonus: 0, kpi: 0, otherPay: 0, onsiteAllowance: 0, responsibilityAllowance: 0, trainingSupport: 0, parking: item.parking, otherAllowances: 0, bhxh: 598_500, pit: 0, debt: 0, advance: 0, backPay: 0 });
+    assertMoney(item.label + " gross", totals.gross, item.net + 598_500);
+    assertMoney(item.label + " net", totals.net, item.net);
+  }
 
   const cases = [
     { month: "2026-08", standardDays: 21, official: 18, leave: 3, shifts: [shift("2026-08-03", "17:30", "18:30"), shift("2026-08-04", "22:00", "04:00"), shift("2026-08-08", "09:00", "12:00")], parking: 18, ot: 1_346_429, gross: 13_036_429, net: 12_437_929 },

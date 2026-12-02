@@ -1,123 +1,15 @@
-import { useState, type ChangeEvent, type ReactNode } from "react";
-import { defaultConfig } from "../../../data/defaultConfig";
+import { useEffect, useState } from "react";
 import { exportStorage, importStorage } from "../../../services/storage";
-import { standardDaysFor } from "../../../utils/attendance";
-import { formatVnd } from "../../../utils/summary";
 import { useTracker } from "../useTracker";
 import { PageTitle } from "../ui";
 import { cardClass, inputClass } from "../styles";
 
-const numberValue = (event: ChangeEvent<HTMLInputElement>) => Number(event.target.value) || 0;
-
-function SettingsSection({ title, children, open = false }: { title: string; children: ReactNode; open?: boolean }) {
-  return <details open={open} className={cardClass}>
-    <summary className="cursor-pointer list-none text-base font-semibold text-white marker:hidden">{title}</summary>
-    <div className="mt-3">{children}</div>
-  </details>;
-}
-
 export default function Settings() {
-  const { month, config, setConfig } = useTracker();
-  const [message, setMessage] = useState("");
-  const update = (changes: Partial<typeof config>) => setConfig({ ...config, ...changes });
-  const field = (label: string, value: number, onChange: (event: ChangeEvent<HTMLInputElement>) => void, note?: string) => (
-    <label className="text-sm text-white/70">
-      {label}
-      <input className={`${inputClass} mt-2`} type="number" value={value} onChange={onChange} />
-      {note && <span className="mt-1 block text-xs text-white/45">{note}</span>}
-    </label>
-  );
-  const reset = () => {
-    if (window.confirm("Khôi phục toàn bộ cấu hình mặc định?")) setConfig(defaultConfig);
-  };
-  const download = () => {
-    const blob = new Blob([exportStorage()], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = "fujilary-backup.json";
-    anchor.click();
-    URL.revokeObjectURL(url);
-  };
-  const importFile = (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-    void file.text().then((text) => setMessage(importStorage(text) ? "Đã nhập dữ liệu. Tải lại trang để áp dụng." : "File JSON không hợp lệ."));
-  };
-  const days = config.standardDaysOverrides[month] ?? standardDaysFor(month, config);
-  const hourlyRate = config.baseSalary / (Math.max(days, 1) * config.standardHoursPerDay);
-
-  return (
-    <div className="space-y-4">
-      <PageTitle title="Cài đặt" />
-      <SettingsSection title="Lương & BHXH" open>
-        <p className="text-sm text-white/50">Các giá trị này được dùng để tính lương tháng đang chọn.</p>
-        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {field("Lương cơ bản", config.baseSalary, (event) => update({ baseSalary: numberValue(event) }))}
-          {field("BHXH cố định", config.bhxh, (event) => update({ bhxh: numberValue(event) }))}
-          {field("Ngày công chuẩn tháng này", days, (event) => update({ standardDaysOverrides: { ...config.standardDaysOverrides, [month]: numberValue(event) } }), "Điều chỉnh riêng theo từng tháng.")}
-          {field("Giờ chuẩn/ngày", config.standardHoursPerDay, (event) => update({ standardHoursPerDay: numberValue(event) }), "Thông thường là 8 giờ.")}
-        </div>
-        <p className="mt-3 text-sm text-[#b8acd9]">Đơn giá giờ: {formatVnd(hourlyRate)} = {formatVnd(config.baseSalary)} / ({days} × {config.standardHoursPerDay}).</p>
-      </SettingsSection>
-      <SettingsSection title="Gửi xe">
-        <div className="grid gap-3 sm:grid-cols-2">
-          {field("Giá mỗi buổi", config.parkingPerSession, (event) => update({ parkingPerSession: numberValue(event) }), "Tự động đếm từ ngày Văn phòng; có thể ghi đè theo tháng.")}
-          {field("Số buổi ghi đè tháng này", config.parkingSessionsOverrides[month] ?? 0, (event) => update({ parkingSessionsOverrides: { ...config.parkingSessionsOverrides, [month]: numberValue(event) } }), "Xóa ghi đè ở trang Lương để dùng số tự động.")}
-        </div>
-      </SettingsSection>
-      <SettingsSection title="Hệ số OT">
-        <p className="text-sm text-white/50">OT ngày thường trước 22:00, ban đêm từ 22:00; tổng tiền OT được làm tròn.</p>
-        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {field("Ngày thường · đã đối chiếu", config.otRates.weekday, (event) => update({ otRates: { ...config.otRates, weekday: numberValue(event) } }))}
-          {field("Ban đêm · đã đối chiếu", config.night.nightRate, (event) => update({ night: { ...config.night, nightRate: numberValue(event) } }))}
-          {field("Ngày nghỉ · đã đối chiếu", config.otRates.dayOff, (event) => update({ otRates: { ...config.otRates, dayOff: numberValue(event) } }))}
-          {field("Ngày lễ", config.otRates.holidayRate, (event) => update({ otRates: { ...config.otRates, holidayRate: numberValue(event) } }), "Chưa xác nhận bằng bảng lương.")}
-          {field("Đêm ngày nghỉ", config.otRates.dayOffNightRate, (event) => update({ otRates: { ...config.otRates, dayOffNightRate: numberValue(event) } }), "Chưa xác nhận riêng bằng bảng lương.")}
-        </div>
-      </SettingsSection>
-      <SettingsSection title="Ban đêm">
-        <div className="grid gap-3 sm:grid-cols-3">
-          <label className="text-sm text-white/70">Giờ bắt đầu<input className={`${inputClass} mt-2`} type="text" inputMode="numeric" value={config.night.nightStart} onChange={(event) => update({ night: { ...config.night, nightStart: event.target.value } })} /></label>
-          <label className="text-sm text-white/70">Giờ kết thúc<input className={`${inputClass} mt-2`} type="text" inputMode="numeric" value={config.night.nightEnd} onChange={(event) => update({ night: { ...config.night, nightEnd: event.target.value } })} /></label>
-          <label className="flex items-center gap-2 self-end pb-2 text-sm text-white/70"><input type="checkbox" checked={config.night.enabled} onChange={(event) => update({ night: { ...config.night, enabled: event.target.checked } })} /> Tính giờ ban đêm</label>
-        </div>
-      </SettingsSection>
-      <SettingsSection title="Prorate">
-        <label className="flex items-center gap-2 text-sm text-white/70"><input type="checkbox" checked={config.prorateBaseSalary} onChange={(event) => update({ prorateBaseSalary: event.target.checked })} /> Chỉ trừ ngày nghỉ không lương khi tính lương cơ bản</label>
-        <p className="mt-2 text-xs text-white/45">Ngày chưa nhập công không bị tính là vắng; nghỉ phép và ngày lễ vẫn hưởng nguyên lương.</p>
-      </SettingsSection>
-      <div className={cardClass}>
-        <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={reset} className="rounded-lg border border-white/10 px-3 py-2 text-sm hover:bg-white/10">Khôi phục mặc định</button>
-          <button type="button" onClick={download} className="rounded-lg border border-white/10 px-3 py-2 text-sm hover:bg-white/10">Export JSON</button>
-          <label className="cursor-pointer rounded-lg border border-white/10 px-3 py-2 text-sm hover:bg-white/10">Import JSON<input type="file" accept=".json,application/json" className="hidden" onChange={importFile} /></label>
-        </div>
-        {message && <p className="mt-2 text-sm text-[#b8acd9]">{message}</p>}
-      </div>
-      <AllowanceSettings />
-    </div>
-  );
-}
-
-function AllowanceSettings() {
   const { config, setConfig } = useTracker();
-  const [name, setName] = useState("");
-  const [amount, setAmount] = useState("");
-  const add = () => {
-    if (!name.trim() || !amount) return;
-    setConfig({ ...config, otherAllowances: [...config.otherAllowances, { name: name.trim(), amount: Number(amount) }] });
-    setName("");
-    setAmount("");
-  };
-  return <SettingsSection title="Phụ cấp khác">
-    <div className="grid gap-2 sm:grid-cols-[1fr_180px_auto]">
-      <input className={inputClass} value={name} onChange={(event) => setName(event.target.value)} placeholder="Tên phụ cấp" />
-      <input className={inputClass} type="number" value={amount} onChange={(event) => setAmount(event.target.value)} placeholder="Số tiền" />
-      <button type="button" onClick={add} className="rounded-lg bg-[#5f518e] px-3 py-2 text-sm hover:bg-[#6e5fa4]">Thêm</button>
-    </div>
-    <div className="mt-3 divide-y divide-white/10">
-      {config.otherAllowances.map((allowance, index) => <div key={`${allowance.name}-${index}`} className="flex items-center justify-between py-2 text-sm"><span>{allowance.name}</span><span>{formatVnd(allowance.amount)} <button type="button" onClick={() => setConfig({ ...config, otherAllowances: config.otherAllowances.filter((_, itemIndex) => itemIndex !== index) })} className="ml-2 text-rose-300 hover:text-rose-200">Xóa</button></span></div>)}
-    </div>
-  </SettingsSection>;
+  const [theme, setTheme] = useState<"dark" | "light">(() => { try { return localStorage.getItem("fujilary:theme") === "light" ? "light" : "dark"; } catch { return "dark"; } });
+  useEffect(() => { document.documentElement.dataset.theme = theme; try { localStorage.setItem("fujilary:theme", theme); } catch { /* unavailable storage */ } }, [theme]);
+  const update = (key: "baseSalary" | "bhxh" | "parkingPerSession", value: string) => setConfig({ ...config, [key]: Math.max(0, Number(value) || 0) });
+  const removeAll = () => { if (window.prompt("Gõ XOA để xóa toàn bộ dữ liệu") !== "XOA") return; try { Object.keys(localStorage).filter((key) => key.startsWith("fujilary:" )).forEach((key) => localStorage.removeItem(key)); window.location.reload(); } catch { /* unavailable storage */ } };
+  const importFile = (file: File) => { const reader = new FileReader(); reader.onload = () => { if (typeof reader.result === "string" && importStorage(reader.result)) window.location.reload(); }; reader.readAsText(file); };
+  return <div className="space-y-4"><PageTitle title="Cài đặt" /><section className={cardClass}><h2 className="font-semibold">Giao diện</h2><div className="mt-3 flex gap-2"><button type="button" className={`rounded-lg px-4 py-2 text-sm ${theme === "light" ? "bg-app-accent" : "border border-app-border"}`} onClick={() => setTheme("light")}>Sáng</button><button type="button" className={`rounded-lg px-4 py-2 text-sm ${theme === "dark" ? "bg-app-accent" : "border border-app-border"}`} onClick={() => setTheme("dark")}>Tối</button></div></section><section className={cardClass}><h2 className="font-semibold">Thông số lương</h2><p className="mt-1 text-xs text-app-muted">Hệ số OT được giữ theo dữ liệu hiện có và không chỉnh tại đây.</p><div className="mt-3 grid gap-3 sm:grid-cols-3"><label className="text-xs text-app-muted">Lương cơ bản<input className={`${inputClass} mt-1`} type="number" min="0" value={config.baseSalary} onChange={(event) => update("baseSalary", event.target.value)} /></label><label className="text-xs text-app-muted">BHXH cố định<input className={`${inputClass} mt-1`} type="number" min="0" value={config.bhxh} onChange={(event) => update("bhxh", event.target.value)} /></label><label className="text-xs text-app-muted">Gửi xe / buổi<input className={`${inputClass} mt-1`} type="number" min="0" value={config.parkingPerSession} onChange={(event) => update("parkingPerSession", event.target.value)} /></label></div></section><section className={cardClass}><h2 className="font-semibold">Dữ liệu</h2><div className="mt-3 flex flex-wrap gap-2"><button type="button" className="rounded-lg border border-app-border px-3 py-2 text-sm" onClick={() => { const blob = new Blob([exportStorage()], { type: "application/json" }); const url = URL.createObjectURL(blob); const anchor = document.createElement("a"); anchor.href = url; anchor.download = "fujilary-data.json"; anchor.click(); URL.revokeObjectURL(url); }}>Export JSON</button><label className="cursor-pointer rounded-lg border border-app-border px-3 py-2 text-sm">Import JSON<input className="hidden" type="file" accept="application/json" onChange={(event) => event.target.files?.[0] && importFile(event.target.files[0])} /></label><button type="button" className="rounded-lg border border-app-danger px-3 py-2 text-sm text-app-danger" onClick={removeAll}>Xóa toàn bộ dữ liệu</button></div></section></div>;
 }

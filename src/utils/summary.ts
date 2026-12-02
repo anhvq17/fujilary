@@ -1,7 +1,7 @@
 import type { SalarySummary } from "../types/payroll";
 
 export const formatVnd = (value: number) => new Intl.NumberFormat("vi-VN", {
-  style: "currency", currency: "VND", maximumFractionDigits: 0,
+  maximumFractionDigits: 0,
 }).format(Math.round(value));
 export const monthLabel = (month: string) => {
   const parts = month.split("-");

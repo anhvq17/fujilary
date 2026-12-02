@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { defaultConfig } from "../data/defaultConfig";
-import type { PayrollConfig } from "../types/payroll";
+import type { MonthRecord, PayrollConfig } from "../types/payroll";
 
-const prefix = "fujilary:v2:";
-const legacyPrefix = "fujilary:v1:";
+const prefix = "fujilary:v3:";
+const legacyPrefixes = ["fujilary:v2:", "fujilary:v1:"];
 export const storageKey = (key: string) => prefix + key;
 
 export const listStoredMonths = () => {
@@ -11,7 +11,7 @@ export const listStoredMonths = () => {
     const months = new Set<string>();
     for (let index = 0; index < localStorage.length; index += 1) {
       const key = localStorage.key(index) ?? "";
-      const match = key.match(new RegExp(`^${prefix}(attendance|overtime)-(\\d{4}-\\d{2})$`));
+      const match = key.match(/^fujilary:v[123]:(attendance|overtime)-(\d{4}-\d{2})$/);
       if (!match) continue;
       const stored = JSON.parse(localStorage.getItem(key) ?? "null") as unknown;
       if (match[1] === "overtime" && Array.isArray(stored) && stored.length > 0) months.add(match[2]);
@@ -70,21 +70,31 @@ export const getStored = <T,>(key: string, fallback: T): T => {
     const value = localStorage.getItem(storageKey(key));
     if (value) {
       const parsed = JSON.parse(value) as unknown;
-      return (key === "config" ? migrateConfig(parsed) : parsed) as T;
+      if (key === "config") return migrateConfig(parsed) as T;
+      if (key === "records" && Array.isArray(parsed)) return parsed.map(migrateRecord).filter((item): item is MonthRecord => item !== null) as T;
+      return parsed as T;
     }
-    if (key === "config") {
+    for (const legacyPrefix of legacyPrefixes) {
       const legacy = localStorage.getItem(legacyPrefix + key);
-      if (legacy) {
-        const migrated = migrateConfig(JSON.parse(legacy));
-        localStorage.setItem(storageKey(key), JSON.stringify(migrated));
-        return migrated as T;
-      }
+      if (!legacy) continue;
+      const parsedLegacy = JSON.parse(legacy) as unknown;
+      const migrated = key === "config" ? migrateConfig(parsedLegacy) : key === "records" && Array.isArray(parsedLegacy) ? parsedLegacy.map(migrateRecord).filter((item): item is MonthRecord => item !== null) : parsedLegacy;
+      localStorage.setItem(storageKey(key), JSON.stringify(migrated));
+      return migrated as T;
     }
     return fallback;
   } catch { return fallback; }
 };
 export const setStored = <T,>(key: string, value: T) => {
   try { localStorage.setItem(storageKey(key), JSON.stringify(value)); } catch { /* unavailable storage */ }
+};
+export const migrateRecord = (raw: unknown): MonthRecord | null => {
+  if (!raw || typeof raw !== "object") return null;
+  const source = raw as Partial<MonthRecord>;
+  if (!source.month) return null;
+  const snapshot = source.snapshot;
+  const net = typeof source.actualSalary === "number" ? source.actualSalary : typeof source.net === "number" ? source.net : snapshot?.netSalary ?? 0;
+  return { ...source, month: source.month, source: source.source ?? "tracked", officialDays: source.officialDays ?? 0, leaveDays: source.leaveDays ?? 0, otHours: source.otHours ?? snapshot?.otHours ?? 0, remoteDays: source.remoteDays ?? snapshot?.remoteDays ?? 0, parkingSessions: source.parkingSessions ?? snapshot?.parkingSessions ?? 0, baseByDays: source.baseByDays ?? snapshot?.baseSalary ?? 0, otPay: source.otPay ?? snapshot?.otPay ?? 0, parking: source.parking ?? snapshot?.parking ?? 0, otherAllowances: source.otherAllowances ?? snapshot?.otherAllowances ?? 0, bhxh: source.bhxh ?? snapshot?.bhxh ?? 0, pit: source.pit ?? snapshot?.pit ?? 0, gross: source.gross ?? snapshot?.grossIncome ?? 0, net, note: source.note ?? "", status: source.status ?? "pending", updatedAt: source.updatedAt ?? new Date().toISOString() };
 };
 export const useLocalStorage = <T,>(key: string, fallback: T) => {
   const [value, setValue] = useState<T>(() => getStored(key, fallback));
