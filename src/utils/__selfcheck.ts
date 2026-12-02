@@ -6,6 +6,7 @@ import { computeMonth } from "./salary";
 import { listStoredMonths, storageKey } from "../services/storage";
 import { migrateRecord } from "../services/storage";
 import { computePayslipTotals } from "./payslip";
+import { aggregateIncomeBreakdown, filterMonths, topMonths, type DashboardMonth } from "../components/Tracker/Dashboard/dashboardData";
 
 const day = (date: string, dayType: AttendanceDay["dayType"]): AttendanceDay => ({ date, dayType, note: "" });
 const shift = (date: string, start: string, end: string, id = date + start): OvertimeShift => ({ id, date, start, end });
@@ -101,6 +102,37 @@ export const runSelfCheck = () => {
     assertMoney(item.month + " thuế", summary.pit, 0);
     assertMoney(item.month + " thực lĩnh", summary.netSalary, item.net);
   }
+  const dashboardMonths: DashboardMonth[] = [1, 2, 3, 4, 5, 6].map((index) => ({
+    month: `2026-${String(index).padStart(2, "0")}`,
+    source: index % 2 === 0 ? "manual" : "tracked",
+    net: index * 100,
+    gross: index * 120,
+    basePay: index * 80,
+    otPay: index * 20,
+    onsiteAllowance: 0,
+    responsibilityAllowance: 0,
+    trainingSupport: 0,
+    parking: index * 5,
+    otherAllowances: 0,
+    bonus: 0,
+    kpi: 0,
+    otherPay: 0,
+    otHours: index,
+    parkingSessions: index,
+  }));
+  dashboardMonths.push({ ...dashboardMonths[5], month: "2025-12", net: 700, gross: 720, source: "working" });
+  const filterBase = { range: "all" as const, year: "", month: "", from: "", to: "", source: "all" as const, metric: "net" as const };
+  assertValue("dashboard lọc 6 tháng", filterMonths(dashboardMonths, { ...filterBase, range: "6" }).length, 6);
+  assertValue("dashboard lọc theo năm", filterMonths(dashboardMonths, { ...filterBase, year: "2026", range: "year" }).length, 6);
+  assertValue("dashboard lọc theo nguồn", filterMonths(dashboardMonths, { ...filterBase, source: "manual" }).length, 3);
+  assertValue("dashboard lọc theo tháng", filterMonths(dashboardMonths, { ...filterBase, month: "2026-03" }).length, 1);
+  assertValue("dashboard lọc từ đến", filterMonths(dashboardMonths, { ...filterBase, from: "2026-02", to: "2026-04" }).length, 3);
+  const breakdown = aggregateIncomeBreakdown(dashboardMonths);
+  assertMoney("dashboard breakdown cộng đúng tổng", breakdown.reduce((sum, item) => sum + item.value, 0), dashboardMonths.reduce((sum, item) => sum + item.gross, 0));
+  const top = topMonths(dashboardMonths, "net", 5);
+  assertValue("dashboard top 5 đủ số lượng", top.length, 5);
+  assertValue("dashboard top 5 giảm dần", String(top[0].net >= top[1].net && top[1].net >= top[2].net), "true");
+  assertValue("dashboard top ít hơn 5 không thêm tháng rỗng", topMonths(dashboardMonths.slice(0, 2), "net", 5).length, 2);
   console.log("OK payroll selfcheck complete");
 };
 
