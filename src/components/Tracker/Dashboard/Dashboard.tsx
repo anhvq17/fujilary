@@ -15,8 +15,9 @@ export default function Dashboard() {
   const { records, config, month, attendance, shifts, summary } = useTracker();
   const [range, setRange] = useState<6 | 12 | 0>(6);
   const all = useMemo(() => {
-    const result = records.map((record) => ({ month: record.month, value: record.net ?? record.actualSalary ?? record.snapshot?.netSalary ?? 0, ot: record.otHours ?? record.snapshot?.otHours ?? 0, parking: record.parkingSessions ?? record.snapshot?.parkingSessions ?? 0, source: record.source === "manual" ? "Nhập tay" : "Đã chốt", estimated: false }));
-    listStoredMonths().filter((storedMonth) => !records.some((record) => record.month === storedMonth)).forEach((storedMonth) => {
+    const validRecords = records.filter((record) => record.source === "manual" || (record.officialDays ?? 0) > 0 || (record.leaveDays ?? 0) > 0 || (record.remoteDays ?? 0) > 0 || (record.otHours ?? 0) > 0 || (record.parkingSessions ?? 0) > 0);
+    const result = validRecords.map((record) => ({ month: record.month, value: record.net ?? record.actualSalary ?? record.snapshot?.netSalary ?? 0, ot: record.otHours ?? record.snapshot?.otHours ?? 0, parking: record.parkingSessions ?? record.snapshot?.parkingSessions ?? 0, source: record.source === "manual" ? "Nhập tay" : "Đã chốt", estimated: false }));
+    listStoredMonths().filter((storedMonth) => !validRecords.some((record) => record.month === storedMonth)).forEach((storedMonth) => {
       const storedAttendance = getStored<AttendanceDay[]>(`attendance-${storedMonth}`, []);
       const storedShifts = getStored<OvertimeShift[]>(`overtime-${storedMonth}`, []);
       const hasRealAttendance = storedAttendance.some((day) => ["office", "remote", "leave", "unpaid", "holiday"].includes(day.dayType));
@@ -27,7 +28,7 @@ export default function Dashboard() {
     const stats = attendanceStats(attendance);
     const hasAttendance = stats.workedDays + stats.leaveDays + stats.unpaidDays + stats.holidayDays > 0;
     const hasData = hasAttendance || shifts.length > 0;
-    if (hasData && !records.some((record) => record.month === month)) result.push({ month, value: computeMonth(config, month, attendance, shifts).netSalary, ot: summary.otHours, parking: summary.parkingSessions, source: "Đang làm", estimated: true });
+    if (hasData && !validRecords.some((record) => record.month === month)) result.push({ month, value: computeMonth(config, month, attendance, shifts).netSalary, ot: summary.otHours, parking: summary.parkingSessions, source: "Đang làm", estimated: true });
     return result.sort((a, b) => a.month.localeCompare(b.month));
   }, [records, config, month, attendance, shifts, summary]);
   const data = range === 0 ? all : all.slice(-range);

@@ -13,7 +13,7 @@ const linkClass = (active: boolean) => `block rounded-lg px-3 py-2.5 text-sm tra
 
 export function Sidebar({ section }: { section: TrackerSection }) {
   return <aside className="fixed inset-y-0 left-0 z-30 hidden w-52 border-r border-app-border bg-app-bg px-3 py-4 md:flex md:flex-col">
-    <Link to="/" className="font-changa px-2 text-2xl text-app-text" aria-label="Về trang tổng quan">fuji<span className="text-app-accent">lary</span></Link>
+    <Link to="/" className="block px-2 text-center font-changa text-3xl italic text-app-text" aria-label="Về trang tổng quan">fuji<span className="text-app-accent">lary</span></Link>
     <nav className="mt-6 space-y-1" aria-label="Điều hướng chính">
       {items.map((item) => <Link key={item.path} to={item.path} className={linkClass(section === item.section)}>{item.label}</Link>)}
     </nav>
