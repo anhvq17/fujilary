@@ -11,8 +11,15 @@ export const listStoredMonths = () => {
     const months = new Set<string>();
     for (let index = 0; index < localStorage.length; index += 1) {
       const key = localStorage.key(index) ?? "";
-      const match = key.match(new RegExp(`^${prefix}(?:attendance|overtime)-(\\d{4}-\\d{2})$`));
-      if (match) months.add(match[1]);
+      const match = key.match(new RegExp(`^${prefix}(attendance|overtime)-(\\d{4}-\\d{2})$`));
+      if (!match) continue;
+      const stored = JSON.parse(localStorage.getItem(key) ?? "null") as unknown;
+      if (match[1] === "overtime" && Array.isArray(stored) && stored.length > 0) months.add(match[2]);
+      if (match[1] === "attendance" && Array.isArray(stored) && stored.some((item) => {
+        if (!item || typeof item !== "object") return false;
+        const dayType = (item as { dayType?: unknown }).dayType;
+        return dayType === "office" || dayType === "remote" || dayType === "leave" || dayType === "unpaid" || dayType === "holiday";
+      })) months.add(match[2]);
     }
     return [...months].sort();
   } catch {

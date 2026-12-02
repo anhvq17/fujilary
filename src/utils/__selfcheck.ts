@@ -3,7 +3,7 @@ import type { AttendanceDay, OvertimeShift, PayrollConfig } from "../types/payro
 import { countStandardDays } from "./attendance";
 import { calculateOvertime } from "./overtime";
 import { computeMonth } from "./salary";
-import { storageKey } from "../services/storage";
+import { listStoredMonths, storageKey } from "../services/storage";
 
 const day = (date: string, dayType: AttendanceDay["dayType"]): AttendanceDay => ({ date, dayType, note: "" });
 const shift = (date: string, start: string, end: string, id = date + start): OvertimeShift => ({ id, date, start, end });
@@ -48,6 +48,24 @@ export const runSelfCheck = () => {
   assertValue("T10/2026 standardDays", countStandardDays("2026-10"), 22);
   assertValue("T11/2026 standardDays", countStandardDays("2026-11"), 21);
   assertValue("storage key đổi tháng không lẫn dữ liệu", String(storageKey("attendance-2026-08") === storageKey("attendance-2026-09")), "false");
+
+  const storedValues = new Map<string, string>();
+  const fakeStorage: Storage = {
+    get length() { return storedValues.size; },
+    clear: () => storedValues.clear(),
+    getItem: (key) => storedValues.get(key) ?? null,
+    key: (index) => [...storedValues.keys()][index] ?? null,
+    removeItem: (key) => { storedValues.delete(key); },
+    setItem: (key, value) => { storedValues.set(key, value); },
+  };
+  Object.defineProperty(globalThis, "localStorage", { configurable: true, value: fakeStorage });
+  fakeStorage.setItem(storageKey("attendance-2026-07"), JSON.stringify([day("2026-07-04", "off"), day("2026-07-05", "unentered")]));
+  fakeStorage.setItem(storageKey("overtime-2026-08"), JSON.stringify([shift("2026-08-03", "17:30", "18:30")]));
+  fakeStorage.setItem(storageKey("attendance-2026-09"), JSON.stringify([day("2026-09-01", "office")]));
+  const storedMonths = listStoredMonths();
+  assertValue("tháng trống không xuất hiện", String(storedMonths.includes("2026-07")), "false");
+  assertValue("tháng chỉ có OT xuất hiện", String(storedMonths.includes("2026-08")), "true");
+  assertValue("tháng có chấm công xuất hiện", String(storedMonths.includes("2026-09")), "true");
 
   const cases = [
     { month: "2026-08", standardDays: 21, official: 18, leave: 3, shifts: [shift("2026-08-03", "17:30", "18:30"), shift("2026-08-04", "22:00", "04:00"), shift("2026-08-08", "09:00", "12:00")], parking: 18, ot: 1_346_429, gross: 13_036_429, net: 12_437_929 },

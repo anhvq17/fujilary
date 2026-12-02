@@ -12,16 +12,16 @@ const items: Array<{ path: string; label: string; shortLabel: string; section: T
 
 export function Sidebar({ section }: { section: TrackerSection }) {
   return (
-    <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 border-r border-white/10 bg-black px-5 py-6 md:flex md:flex-col">
-      <Link to="/" className="font-changa text-3xl text-white" aria-label="Về trang tổng quan">
+    <aside className="fixed inset-y-0 left-0 z-30 hidden w-52 border-r border-white/10 bg-black px-3 py-4 md:flex md:flex-col">
+      <Link to="/" className="font-changa px-2 text-2xl text-white" aria-label="Về trang tổng quan">
         fuji<span className="text-[#5f518e]">lary</span>
       </Link>
-      <nav className="mt-10 space-y-2" aria-label="Điều hướng chính">
+      <nav className="mt-6 space-y-1" aria-label="Điều hướng chính">
         {items.map((item) => (
           <Link
             key={item.path}
             to={item.path}
-            className={`block rounded-xl px-3 py-3 text-sm transition ${section === item.section ? "bg-[#5f518e] text-white" : "text-white/60 hover:bg-white/10 hover:text-white"}`}
+            className={`block rounded-lg px-3 py-2 text-sm transition ${section === item.section ? "bg-[#5f518e] text-white" : "text-white/60 hover:bg-white/10 hover:text-white"}`}
           >
             {item.label}
           </Link>
@@ -29,7 +29,7 @@ export function Sidebar({ section }: { section: TrackerSection }) {
       </nav>
       <Link
         to="/settings"
-        className={`mt-auto rounded-xl px-3 py-3 text-sm transition ${section === "settings" ? "bg-[#5f518e] text-white" : "text-white/60 hover:bg-white/10 hover:text-white"}`}
+        className={`mt-auto rounded-lg px-3 py-2 text-sm transition ${section === "settings" ? "bg-[#5f518e] text-white" : "text-white/60 hover:bg-white/10 hover:text-white"}`}
       >
         Cài đặt
       </Link>

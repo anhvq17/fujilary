@@ -6,6 +6,7 @@ import { standardDaysFor } from "../../../utils/attendance";
 
 export default function Salary() {
   const { month, summary, config, setConfig } = useTracker();
+  const monthDisplay = `${month.slice(5)}/${month.slice(0, 4)}`;
   const standardDays = standardDaysFor(month, config);
   const hourlyRate = config.baseSalary / (Math.max(standardDays, 1) * config.standardHoursPerDay);
   const rows = [
@@ -28,11 +29,11 @@ export default function Salary() {
     setConfig({ ...config, standardDaysOverrides: next });
   };
   return (
-    <div className="space-y-6">
-      <PageTitle eyebrow="Kết quả tháng đang xem" title="Lương" />
+    <div className="space-y-4">
+      <PageTitle title={`Lương · ${monthDisplay}`} />
       <div className={cardClass}>
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <h2 className="font-impact text-2xl">Chi tiết lương</h2>
+          <h2 className="text-base font-semibold">Chi tiết lương</h2>
           <div className="text-right text-sm text-white/50">
             <p>Ngày chuẩn tháng này: {standardDays} <button type="button" onClick={resetStandardDays} className="ml-2 text-[#b8acd9] hover:text-white">Tự đếm lại</button></p>
             <p>Gửi xe: {summary.parkingSessions} buổi {config.parkingSessionsOverrides[month] !== undefined && <button type="button" onClick={resetParking} className="ml-2 text-[#b8acd9] hover:text-white">Tự đếm</button>}</p>

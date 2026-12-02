@@ -87,8 +87,8 @@ export default function History() {
   };
 
   return (
-    <div className="space-y-6">
-      <PageTitle eyebrow="Snapshot các tháng" title="Lịch sử" />
+    <div className="space-y-4">
+      <PageTitle title="Lịch sử" />
       <div className={cardClass}>
         <div className="flex flex-wrap items-end gap-3">
           <label className="text-sm text-white/70">
@@ -101,8 +101,8 @@ export default function History() {
       </div>
 
       <div className={cardClass}>
-        <h2 className="font-impact text-2xl">Thêm tháng cũ</h2>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <h2 className="text-base font-semibold">Thêm tháng cũ</h2>
+        <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
           <input className={inputClass} type="month" value={oldMonth} onChange={(event) => setOldMonth(event.target.value)} aria-label="Tháng cũ" />
           <input className={inputClass} type="number" value={oldExpected} onChange={(event) => setOldExpected(event.target.value)} placeholder="Lương dự kiến (tùy chọn)" aria-label="Lương dự kiến tháng cũ" />
           <input className={inputClass} type="number" value={oldActual} onChange={(event) => setOldActual(event.target.value)} placeholder="Lương thực tế" aria-label="Lương thực tế tháng cũ" />
@@ -116,14 +116,14 @@ export default function History() {
 
       {current && <div className={cardClass}>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-impact text-2xl">Nhật ký {monthLabel(month)}</h2>
+          <h2 className="text-base font-semibold">Nhật ký {monthLabel(month)}</h2>
           <button type="button" onClick={() => update(month, { note: createMonthSummary(month, summary) })} className="rounded-xl border border-white/10 px-3 py-2 text-sm hover:bg-white/10">Tạo lại ghi chú tự động</button>
         </div>
-        <textarea className={`${inputClass} mt-4 min-h-24`} value={current.note} onChange={(event) => update(month, { note: event.target.value })} aria-label="Ghi chú tháng" />
+        <textarea className={`${inputClass} mt-4 min-h-16`} value={current.note} onChange={(event) => update(month, { note: event.target.value })} aria-label="Ghi chú tháng" />
       </div>}
 
       <div className={`${cardClass} overflow-x-auto`}>
-        <table className="w-full min-w-[900px] text-left text-sm">
+        <table className="w-full min-w-[760px] text-left text-sm">
           <thead className="text-white/50"><tr><th className="pb-3">Tháng</th><th>Lương dự kiến</th><th>Lương thực tế</th><th>Chênh lệch</th><th>OT</th><th>Remote</th><th>Buổi gửi xe</th><th>Trạng thái</th></tr></thead>
           <tbody className="divide-y divide-white/10">
             {[...records].sort((a, b) => b.month.localeCompare(a.month)).map((record) => {
