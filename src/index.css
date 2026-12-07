@@ -28,3 +28,4 @@ html[data-theme="light"] {
 }
 body { margin: 0; min-width: 320px; background: var(--app-bg); color: var(--app-text); font-family: Arial, sans-serif; }
 button, input, select { font: inherit; }
+.app-select-wrap::after { position: absolute; top: 50%; right: .7rem; width: .45rem; height: .45rem; border-right: 1.5px solid var(--app-muted); border-bottom: 1.5px solid var(--app-muted); content: ""; pointer-events: none; transform: translateY(-65%) rotate(45deg); }
