@@ -1,5 +1,5 @@
 import { createContext } from "react";
-import type { AttendanceDay, MonthRecord, OvertimeShift, PayrollConfig } from "../../types/payroll";
+import type { AttendanceDay, MonthMeta, MonthRecord, OvertimeShift, PayrollConfig } from "../../types/payroll";
 import type { computeMonth } from "../../utils/salary";
 
 export interface TrackerContextValue {
@@ -13,6 +13,8 @@ export interface TrackerContextValue {
   setShifts: (shifts: OvertimeShift[]) => void;
   records: MonthRecord[];
   setRecords: (records: MonthRecord[]) => void;
+  monthMeta: MonthMeta;
+  setMonthMeta: (meta: MonthMeta) => void;
   summary: ReturnType<typeof computeMonth>;
 }
 

@@ -57,7 +57,7 @@ const recordToMonth = (record: ReturnType<typeof useTracker>["records"][number])
 };
 
 export default function Dashboard() {
-  const { records, config, month, attendance, shifts } = useTracker();
+  const { records, config, month, attendance, shifts, monthMeta } = useTracker();
   const [params, setParams] = useSearchParams();
   const [hoveredSlice, setHoveredSlice] = useState<number | null>(null);
   const rawFilter = useMemo(() => readFilter(params), [params]);
@@ -66,11 +66,11 @@ export default function Dashboard() {
     const stats = attendanceStats(attendance);
     const hasWorkingData = stats.workedDays + stats.leaveDays + stats.unpaidDays + stats.holidayDays > 0 || shifts.length > 0;
     if (hasWorkingData && !records.some((record) => record.month === month)) {
-      const summary = computeMonth(config, month, attendance, shifts);
-      archived.push({ month, source: "working", net: summary.netSalary, gross: summary.grossIncome, basePay: summary.baseSalary, otPay: summary.otPay, onsiteAllowance: 0, responsibilityAllowance: 0, trainingSupport: 0, parking: summary.parking, otherAllowances: summary.otherAllowances, bonus: 0, kpi: 0, otherPay: 0, otHours: summary.otHours, parkingSessions: summary.parkingSessions });
+      const summary = computeMonth(config, month, attendance, shifts, monthMeta);
+      archived.push({ month, source: "working", net: summary.netSalary, gross: summary.grossIncome, basePay: summary.baseSalary, otPay: summary.otPay, onsiteAllowance: 0, responsibilityAllowance: 0, trainingSupport: 0, parking: summary.parking, otherAllowances: summary.otherAllowances, bonus: summary.onsiteBonus, kpi: 0, otherPay: 0, otHours: summary.otHours, parkingSessions: summary.parkingSessions });
     }
     return archived.sort((a, b) => a.month.localeCompare(b.month));
-  }, [attendance, config, month, records, shifts]);
+  }, [attendance, config, month, monthMeta, records, shifts]);
   const years = useMemo(() => [...new Set(months.map((item) => item.month.slice(0, 4)))].sort(), [months]);
   const availableMonths = useMemo(() => [...new Set(months.map((item) => item.month))].sort(), [months]);
   const filter = useMemo<DashboardFilter>(() => rawFilter.month && availableMonths.includes(rawFilter.month)

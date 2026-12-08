@@ -24,7 +24,13 @@ export interface TaxConfig {
   personalDeduction: number;
   dependentDeduction: number;
   dependents: number;
+  otExemptPercent: number;
+  onsiteTaxablePercent: number;
   brackets: TaxBracket[];
+}
+export interface MonthMeta {
+  extraDays: number;
+  onsite: { enabled: boolean; percent: number };
 }
 export interface PayrollConfig {
   baseSalary: number;
@@ -59,9 +65,9 @@ export interface OvertimeCalculation {
 }
 export interface SalarySummary {
   baseSalary: number; otPay: number; parking: number; otherAllowances: number;
-  grossIncome: number; bhxh: number; taxableIncome: number; pit: number; netSalary: number;
+  onsiteBonus: number; grossIncome: number; bhxh: number; taxableIncome: number; pit: number; netSalary: number;
   otHours: number; remoteDays: number; parkingSessions: number; workedDays: number;
-  unpaidDays: number;
+  unpaidDays: number; standardDays: number; paidDays: number; extraDays: number; onsiteEnabled: boolean; onsitePercent: number;
 }
 export interface MonthRecord {
   month: string;
@@ -94,6 +100,7 @@ export interface MonthRecord {
   note: string;
   status: "pending" | "verified";
   snapshot?: SalarySummary;
+  meta?: MonthMeta;
   updatedAt: string;
 }
 export interface MonthNote { id: string; month: string; text: string; createdAt: string; }

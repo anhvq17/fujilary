@@ -1,11 +1,12 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { defaultConfig } from "../../data/defaultConfig";
 import { useLocalStorage } from "../../services/storage";
-import type { AttendanceDay, MonthRecord, OvertimeShift, PayrollConfig } from "../../types/payroll";
+import type { AttendanceDay, MonthMeta, MonthRecord, OvertimeShift, PayrollConfig } from "../../types/payroll";
 import { defaultAttendance } from "../../utils/attendance";
 import { currentMonth } from "../../utils/date";
 import { computeMonth } from "../../utils/salary";
 import { trackerContext } from "./TrackerContext";
+import { defaultMonthMeta } from "../../utils/onsite";
 
 export function TrackerProvider({ children }: { children: ReactNode }) {
   const [month, setMonth] = useState(currentMonth);
@@ -13,12 +14,13 @@ export function TrackerProvider({ children }: { children: ReactNode }) {
   const [attendance, setAttendance] = useLocalStorage<AttendanceDay[]>(`attendance-${month}`, defaultAttendance(month));
   const [shifts, setShifts] = useLocalStorage<OvertimeShift[]>(`overtime-${month}`, []);
   const [records, setRecords] = useLocalStorage<MonthRecord[]>("records", []);
-  const summary = useMemo(() => computeMonth(config, month, attendance, shifts), [config, month, attendance, shifts]);
+  const [monthMeta, setMonthMeta] = useLocalStorage<MonthMeta>(`month-meta-${month}`, defaultMonthMeta());
+  const summary = useMemo(() => computeMonth(config, month, attendance, shifts, monthMeta), [config, month, attendance, shifts, monthMeta]);
 
   const value = useMemo(() => ({
     month, setMonth, config, setConfig, attendance, setAttendance, shifts, setShifts,
-    records, setRecords, summary,
-  }), [month, config, attendance, shifts, records, summary, setConfig, setAttendance, setShifts, setRecords]);
+    records, setRecords, monthMeta, setMonthMeta, summary,
+  }), [month, config, attendance, shifts, records, monthMeta, summary, setConfig, setAttendance, setShifts, setRecords, setMonthMeta]);
 
   return <trackerContext.Provider value={value}>{children}</trackerContext.Provider>;
 }
